@@ -33,22 +33,36 @@ brigade work import promote --all --source memory-care --kind task
 
 ### Import triage display limit
 
+Start with two pending tasks in a temporary inbox:
+
 ```bash
-brigade work import triage --limit 1
+target=$(mktemp -d)
+mkdir -p "$target/.brigade/work/imports"
+cat > "$target/.brigade/work/imports/inbox.jsonl" <<'EOF'
+{"id":"task-one","text":"Refresh card one","kind":"task","source":"memory-care","status":"pending"}
+{"id":"task-two","text":"Refresh card two","kind":"task","source":"memory-care","status":"pending"}
+EOF
+brigade work import triage --target "$target" --limit 1
 ```
+
+Text excerpt:
+
+
 ```text
-work import triage:
 pending_imports: 2
 sources:
 - memory-care: 2
   task: 2
-    - 20261208-172603-task-refresh-card-one-9d968d Refresh card one
+    - task-one Refresh card one
     ... 1 more
 ```
 The limit applies separately to the rows printed for each group in text mode. It does not limit the JSON output.
 ```bash
-brigade work import triage --limit 1 --json
+brigade work import triage --target "$target" --limit 1 --json
 ```
+
+JSON excerpt:
+
 ```json
 {
   "counts": {
